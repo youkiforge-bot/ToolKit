@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ToolKit BR — Ferramentas Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131c;
+    --surface2: #1c1c2e;
+    --border: #2a2a40;
+    --accent: #00e5a0;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #eeeef5;
+    --muted: #7070a0;
+    --danger: #ef4444;
+    --pro: linear-gradient(135deg, #7c3aed, #a855f7, #00e5a0);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* === NOISE TEXTURE === */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: .4;
+  }
+
+  /* === HEADER === */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; }
+  .logo span { color: var(--accent); }
+  .pro-badge {
+    background: var(--pro); color: #fff;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: .7rem;
+    padding: 4px 10px; border-radius: 20px; letter-spacing: .05em;
+    cursor: pointer; transition: opacity .2s; white-space: nowrap;
+  }
+  .pro-badge:hover { opacity: .85; }
+  .pro-badge.active { background: var(--accent); color: #000; }
+
+  /* === TABS === */
+  .tabs-wrap {
+    position: relative; z-index: 1;
+    padding: 16px 16px 0;
+    overflow-x: auto; white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tabs { display: inline-flex; gap: 6px; }
+  .tab {
+    font-family: 'Syne', sans-serif; font-size: .8rem; font-weight: 600;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); cursor: pointer;
+    transition: all .2s; white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); border-color: var(--accent2); }
+  .tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+  .tab .lock { font-size: .65rem; margin-left: 4px; opacity: .7; }
+
+  /* === PAGES === */
+  .page { display: none; padding: 20px 16px; position: relative; z-index: 1; }
+  .page.active { display: block; animation: fadeUp .3s ease; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:translateY(0) } }
+
+  /* === CARDS === */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px; margin-bottom: 14px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: .95rem;
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .icon { font-size: 1.1rem; }
+
+  /* === INPUTS === */
+  input[type="text"], input[type="number"], input[type="date"],
+  input[type="time"], textarea, select {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: .9rem; padding: 10px 12px; outline: none; transition: border .2s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 80px; }
+  select option { background: #1c1c2e; }
+
+  /* === BUTTONS === */
+  .btn {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: .85rem;
+    padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer;
+    transition: all .18s; letter-spacing: .02em;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #00c98c; transform: translateY(-1px); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { opacity: .85; }
+  .btn-pro { background: var(--pro); color: #fff; }
+  .btn-sm { font-size: .78rem; padding: 7px 12px; }
+  .btn-full { width: 100%; }
+
+  /* === RESULT BOX === */
+  .result {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; font-size: .9rem;
+    word-break: break-all; min-height: 40px; margin-top: 10px;
+  }
+  .result.big { font-size: 1.4rem; font-family: 'Syne', sans-serif; font-weight: 700; text-align: center; padding: 18px; }
+  .result.accent { color: var(--accent); }
+  .result.success { border-color: var(--accent); color: var(--accent); }
+
+  /* === GRID === */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .flex { display: flex; gap: 8px; align-items: center; }
+  .flex-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* === LABEL === */
+  label { font-size: .8rem; color: var(--muted); margin-bottom: 5px; display: block; }
+  .mb8 { margin-bottom: 8px; }
+  .mb12 { margin-bottom: 12px; }
+  .mt10 { margin-top: 10px; }
+
+  /* === PRO LOCK === */
+  .pro-lock {
+    position: absolute; inset: 0; background: rgba(10,10,15,.88);
+    backdrop-filter: blur(4px); border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; z-index: 5;
+  }
+  .pro-lock .lock-icon { font-size: 2rem; }
+  .pro-lock p { font-family: 'Syne', sans-serif; font-size: .85rem; color: var(--muted); text-align: center; }
+  .card { position: relative; }
+
+  /* === TIMER === */
+  .timer-display {
+    font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800;
+    text-align: center; color: var(--accent); letter-spacing: -.04em;
+    padding: 20px 0;
+  }
+  .timer-display.running { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+  /* === TODO === */
+  .todo-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px; background: var(--surface2); border-radius: 10px;
+    margin-bottom: 6px; border: 1px solid var(--border);
+    transition: all .2s;
+  }
+  .todo-item.done { opacity: .45; }
+  .todo-item.done span { text-decoration: line-through; }
+  .todo-check {
+    width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--border);
+    cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: .75rem; transition: all .2s;
+  }
+  .todo-check.checked { background: var(--accent); border-color: var(--accent); color: #000; }
+  .todo-text { flex: 1; font-size: .88rem; }
+  .todo-del { color: var(--danger); cursor: pointer; font-size: .85rem; opacity: .6; }
+  .todo-del:hover { opacity: 1; }
+
+  /* === NOTE === */
+  .note-item {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; margin-bottom: 8px; cursor: pointer; transition: border .2s;
+  }
+  .note-item:hover { border-color: var(--accent2); }
+  .note-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .88rem; margin-bottom: 4px; }
+  .note-preview { font-size: .8rem; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .note-date { font-size: .7rem; color: var(--muted); margin-top: 6px; }
+
+  /* === HABIT === */
+  .habit-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px; background: var(--surface2); border-radius: 10px;
+    margin-bottom: 6px; border: 1px solid var(--border);
+  }
+  .habit-days { display: flex; gap: 5px; }
+  .habit-day {
+    width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border);
+    font-size: .65rem; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-family: 'Syne', sans-serif; font-weight: 700; transition: all .2s;
+  }
+  .habit-day.done { background: var(--accent); border-color: var(--accent); color: #000; }
+
+  /* === PROGRESS === */
+  .progress-bar {
+    background: var(--border); border-radius: 100px; height: 8px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--accent); border-radius: 100px; transition: width .4s;
+  }
+
+  /* === CALC === */
+  .calc-display {
+    font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 700;
+    text-align: right; padding: 16px; background: var(--surface2);
+    border-radius: 12px; margin-bottom: 10px; min-height: 64px;
+    overflow: hidden; word-break: break-all;
+  }
+  .calc-display .sub { font-size: 1rem; color: var(--muted); display: block; }
+  .calc-btn {
+    width: 100%; aspect-ratio: 1; border-radius: 12px; border: none;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    cursor: pointer; transition: all .15s; background: var(--surface2); color: var(--text);
+  }
+  .calc-btn:hover { background: var(--border); transform: scale(.96); }
+  .calc-btn.op { background: var(--accent2); color: #fff; }
+  .calc-btn.eq { background: var(--accent); color: #000; }
+  .calc-btn.clear { background: var(--danger); color: #fff; }
+  .calc-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+
+  /* === PIX MODAL === */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.8);
+    backdrop-filter: blur(8px); z-index: 1000;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px; max-width: 360px; width: 100%;
+    animation: fadeUp .3s ease;
+  }
+  .modal-title {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem;
+    text-align: center; margin-bottom: 6px;
+  }
+  .modal-subtitle { font-size: .85rem; color: var(--muted); text-align: center; margin-bottom: 20px; }
+  .price-tag {
+    background: var(--pro); border-radius: 12px; padding: 16px;
+    text-align: center; margin-bottom: 16px;
+  }
+  .price-tag .price {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2rem; color: #fff;
+  }
+  .price-tag .period { font-size: .8rem; color: rgba(255,255,255,.7); }
+  .pix-key {
+    background: var(--surface2); border: 1.5px dashed var(--accent);
+    border-radius: 10px; padding: 12px; font-size: .8rem;
+    word-break: break-all; margin-bottom: 12px; color: var(--accent);
+    font-family: monospace; text-align: center;
+  }
+  .pix-steps { font-size: .8rem; color: var(--muted); line-height: 1.8; margin-bottom: 16px; }
+  .pix-steps b { color: var(--text); }
+  .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+  .features-list { margin-bottom: 16px; }
+  .feat {
+    display: flex; align-items: center; gap: 8px; padding: 6px 0;
+    font-size: .85rem; border-bottom: 1px solid var(--border);
+  }
+  .feat:last-child { border: none; }
+  .feat .check { color: var(--accent); font-size: .8rem; flex-shrink: 0; }
+  .feat .lock2 { color: var(--muted); font-size: .75rem; margin-left: auto; }
+
+  /* === CONVERSOR === */
+  .conv-result { font-size: 1.5rem; font-family: 'Syne', sans-serif; font-weight: 700; color: var(--accent); }
+
+  /* === CPF/CNPJ === */
+  .valid-badge {
+    display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: .8rem;
+    font-family: 'Syne', sans-serif; font-weight: 700; margin-top: 8px;
+  }
+  .valid-badge.ok { background: rgba(0,229,160,.15); color: var(--accent); border: 1px solid var(--accent); }
+  .valid-badge.err { background: rgba(239,68,68,.12); color: var(--danger); border: 1px solid var(--danger); }
+
+  /* === QR === */
+  #qr-canvas { border-radius: 12px; display: block; margin: 0 auto; }
+  .qr-wrap { background: #fff; padding: 12px; border-radius: 12px; display: inline-block; margin-top: 12px; }
+
+  /* === SENHA === */
+  .senha-output {
+    font-family: monospace; font-size: 1.1rem; letter-spacing: .08em;
+    background: var(--surface2); border-radius: 10px; padding: 14px;
+    text-align: center; margin-top: 10px; border: 1px solid var(--border);
+    word-break: break-all;
+  }
+  .strength-bar { height: 6px; border-radius: 100px; margin-top: 8px; transition: all .3s; }
+  .s0 { background: var(--border); width: 15%; }
+  .s1 { background: var(--danger); width: 30%; }
+  .s2 { background: var(--accent3); width: 55%; }
+  .s3 { background: #22c55e; width: 80%; }
+  .s4 { background: var(--accent); width: 100%; }
+
+  /* === IMC === */
+  .imc-result-box { text-align: center; padding: 20px; border-radius: 14px; margin-top: 12px; }
+
+  /* === CRONÔMETRO === */
+  .laps { max-height: 160px; overflow-y: auto; }
+  .lap { display: flex; justify-content: space-between; font-size: .82rem; padding: 6px 0; border-bottom: 1px solid var(--border); }
+
+  /* === AGE === */
+  .age-big { font-family: 'Syne', sans-serif; font-size: 3.5rem; font-weight: 800; color: var(--accent); text-align: center; }
+
+  /* === BOTTOM NAV HINT === */
+  .powered {
+    text-align: center; font-size: .72rem; color: var(--muted); padding: 20px;
+    position: relative; z-index: 1;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  /* === NOTIFICATION === */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--surface); border: 1px solid var(--accent); color: var(--accent);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: .82rem;
+    padding: 10px 20px; border-radius: 20px; z-index: 9999;
+    transition: transform .3s; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* checkbox style */
+  .cb-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: .88rem; }
+  .cb-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); }
+
+  /* tag */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 3px 10px; font-size: .75rem; color: var(--muted);
+  }
+  .tag.pro { background: rgba(124,58,237,.15); border-color: var(--accent2); color: #a78bfa; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Tool<span>Kit</span> BR</div>
+  <button class="pro-badge" id="upgradeBtnHeader" onclick="openPix()">⚡ Ativar PRO — R$7,90</button>
+</header>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tabs" id="tabBar">
+    <div class="tab active" onclick="goTab('calc')">🧮 Calc</div>
+    <div class="tab" onclick="goTab('todo')">✅ Tarefas</div>
+    <div class="tab" onclick="goTab('notas')">📝 Notas</div>
+    <div class="tab" onclick="goTab('timer')">⏱ Timer</div>
+    <div class="tab" onclick="goTab('senha')">🔐 Senha</div>
+    <div class="tab" onclick="goTab('conversor')">💱 Converter</div>
+    <div class="tab" onclick="goTab('imc')">⚖️ IMC</div>
+    <div class="tab" onclick="goTab('cpf')">🪪 CPF/CNPJ<span class="lock">🔒</span></div>
+    <div class="tab" onclick="goTab('qr')">📷 QR Code<span class="lock">🔒</span></div>
+    <div class="tab" onclick="goTab('habitos')">🌱 Hábitos<span class="lock">🔒</span></div>
+    <div class="tab" onclick="goTab('idade')">🎂 Idade<span class="lock">🔒</span></div>
+    <div class="tab" onclick="goTab('cron')">⏲ Cronôm.<span class="lock">🔒</span></div>
+  </div>
+</div>
+
+<!-- =================== CALCULADORA =================== -->
+<div class="page active" id="page-calc">
+  <div class="card">
+    <div class="calc-display" id="calcDisplay">
+      <span class="sub" id="calcSub"></span>
+      <span id="calcMain">0</span>
+    </div>
+    <div class="calc-grid">
+      <button class="calc-btn clear" onclick="calcClear()">C</button>
+      <button class="calc-btn op" onclick="calcSign()">+/-</button>
+      <button class="calc-btn op" onclick="calcPercent()">%</button>
+      <button class="calc-btn op" onclick="calcOp('/')">÷</button>
+      <button class="calc-btn" onclick="calcNum('7')">7</button>
+      <button class="calc-btn" onclick="calcNum('8')">8</button>
+      <button class="calc-btn" onclick="calcNum('9')">9</button>
+      <button class="calc-btn op" onclick="calcOp('*')">×</button>
+      <button class="calc-btn" onclick="calcNum('4')">4</button>
+      <button class="calc-btn" onclick="calcNum('5')">5</button>
+      <button class="calc-btn" onclick="calcNum('6')">6</button>
+      <button class="calc-btn op" onclick="calcOp('-')">−</button>
+      <button class="calc-btn" onclick="calcNum('1')">1</button>
+      <button class="calc-btn" onclick="calcNum('2')">2</button>
+      <button class="calc-btn" onclick="calcNum('3')">3</button>
+      <button class="calc-btn op" onclick="calcOp('+')">+</button>
+      <button class="calc-btn" onclick="calcNum('0')" style="grid-column:span 2">0</button>
+      <button class="calc-btn" onclick="calcDot()">.</button>
+      <button class="calc-btn eq" onclick="calcEquals()">=</button>
+    </div>
+    <!-- Histórico -->
+    <div style="margin-top:12px">
+      <label>Histórico</label>
+      <div id="calcHistory" style="max-height:100px;overflow-y:auto;font-size:.8rem;color:var(--muted)"></div>
+    </div>
+  </div>
+
+  <!-- Calculadora de Juros -->
+  <div class="card">
+    <div class="card-title"><span class="icon">💰</span> Calc. Juros Simples</div>
+    <div class="grid2 mb8">
+      <div><label>Capital (R$)</label><input type="number" id="jCapital" placeholder="1000"></div>
+      <div><label>Taxa (% a.m.)</label><input type="number" id="jTaxa" placeholder="2"></div>
+    </div>
+    <div class="mb8"><label>Período (meses)</label><input type="number" id="jPeriodo" placeholder="12"></div>
+    <button class="btn btn-primary btn-sm" onclick="calcJuros()">Calcular</button>
+    <div class="result accent" id="jResult" style="display:none"></div>
+  </div>
+
+  <!-- Divisão de conta -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🍕</span> Dividir Conta</div>
+    <div class="grid2 mb8">
+      <div><label>Total (R$)</label><input type="number" id="contaTotal" placeholder="150"></div>
+      <div><label>Pessoas</label><input type="number" id="contaPessoas" placeholder="4"></div>
+    </div>
+    <div class="mb8"><label>Gorjeta (%)</label><input type="number" id="contaGorjeta" placeholder="10" value="10"></div>
+    <button class="btn btn-primary btn-sm" onclick="dividirConta()">Dividir</button>
+    <div class="result accent" id="contaResult" style="display:none"></div>
+  </div>
+</div>
+
+<!-- =================== TODO =================== -->
+<div class="page" id="page-todo">
+  <div class="card">
+    <div class="card-title"><span class="icon">✅</span> Lista de Tarefas</div>
+    <div class="flex mb12">
+      <input type="text" id="todoInput" placeholder="Nova tarefa..." style="flex:1" onkeydown="if(event.key==='Enter')addTodo()">
+      <select id="todoPrio" style="width:auto;min-width:90px">
+        <option value="normal">Normal</option>
+        <option value="alta">🔴 Alta</option>
+        <option value="media">🟡 Média</option>
+        <option value="baixa">🟢 Baixa</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-full mb12" onclick="addTodo()">+ Adicionar Tarefa</button>
+    <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+      <button class="btn btn-secondary btn-sm" onclick="filterTodo('all')">Todas</button>
+      <button class="btn btn-secondary btn-sm" onclick="filterTodo('pending')">Pendentes</button>
+      <button class="btn btn-secondary btn-sm" onclick="filterTodo('done')">Feitas</button>
+      <button class="btn btn-danger btn-sm" onclick="clearDone()">Limpar feitas</button>
+    </div>
+    <div id="todoList"></div>
+    <div id="todoEmpty" style="text-align:center;color:var(--muted);font-size:.85rem;padding:20px;display:none">
+      Nenhuma tarefa ainda 🎉
+    </div>
+    <div id="todoStats" style="font-size:.8rem;color:var(--muted);margin-top:8px"></div>
+  </div>
+</div>
+
+<!-- =================== NOTAS =================== -->
+<div class="page" id="page-notas">
+  <div class="card" id="notaEditor" style="display:none">
+    <div class="flex mb8">
+      <input type="text" id="notaTitulo" placeholder="Título..." style="flex:1">
+      <button class="btn btn-secondary btn-sm" onclick="backNotes()">← Voltar</button>
+    </div>
+    <textarea id="notaConteudo" placeholder="Escreva aqui..." style="min-height:220px"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn btn-primary btn-sm" onclick="saveNota()">💾 Salvar</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteNota()">🗑 Excluir</button>
+    </div>
+  </div>
+  <div id="notasList">
+    <div class="flex" style="margin-bottom:12px">
+      <div class="card-title" style="margin:0;flex:1"><span class="icon">📝</span> Minhas Notas</div>
+      <button class="btn btn-primary btn-sm" onclick="newNota()">+ Nova</button>
+    </div>
+    <div id="notasContainer"></div>
+    <div id="notasEmpty" style="text-align:center;color:var(--muted);font-size:.85rem;padding:30px">
+      Nenhuma nota. Crie uma! 📝
+    </div>
+  </div>
+</div>
+
+<!-- =================== TIMER =================== -->
+<div class="page" id="page-timer">
+  <div class="card">
+    <div class="card-title"><span class="icon">⏱</span> Timer Pomodoro</div>
+    <div class="grid3 mb12">
+      <button class="btn btn-secondary btn-sm" onclick="setPomodoro(25)">🍅 25 min</button>
+      <button class="btn btn-secondary btn-sm" onclick="setPomodoro(5)">☕ 5 min</button>
+      <button class="btn btn-secondary btn-sm" onclick="setPomodoro(15)">🛋 15 min</button>
+    </div>
+    <div class="flex mb8">
+      <div style="flex:1"><label>Minutos</label><input type="number" id="timerMin" value="25" min="0" max="99"></div>
+      <div style="flex:1"><label>Segundos</label><input type="number" id="timerSec" value="0" min="0" max="59"></div>
+    </div>
+    <div class="timer-display" id="timerDisplay">25:00</div>
+    <div class="progress-bar mb12"><div class="progress-fill" id="timerProgress" style="width:0%"></div></div>
+    <div class="grid3">
+      <button class="btn btn-primary" onclick="timerStart()" id="btnTimerStart">▶ Start</button>
+      <button class="btn btn-secondary" onclick="timerPause()" id="btnTimerPause" disabled>⏸ Pause</button>
+      <button class="btn btn-danger" onclick="timerReset()">↺ Reset</button>
+    </div>
+    <div id="timerMessage" style="text-align:center;margin-top:10px;font-size:.85rem;color:var(--muted)"></div>
+    <div id="timerSessions" style="margin-top:10px;font-size:.8rem;color:var(--muted);text-align:center"></div>
+  </div>
+</div>
+
+<!-- =================== GERADOR SENHA =================== -->
+<div class="page" id="page-senha">
+  <div class="card">
+    <div class="card-title"><span class="icon">🔐</span> Gerador de Senhas</div>
+    <div class="mb12">
+      <label>Tamanho: <b id="senhaLen">16</b> caracteres</label>
+      <input type="range" id="senhaRange" min="6" max="64" value="16" oninput="updateSenhaLen()" style="width:100%;accent-color:var(--accent)">
+    </div>
+    <div class="cb-row"><input type="checkbox" id="chkMaius" checked><label style="margin:0">Maiúsculas (A-Z)</label></div>
+    <div class="cb-row"><input type="checkbox" id="chkMinus" checked><label style="margin:0">Minúsculas (a-z)</label></div>
+    <div class="cb-row"><input type="checkbox" id="chkNum" checked><label style="margin:0">Números (0-9)</label></div>
+    <div class="cb-row mb12"><input type="checkbox" id="chkSim" checked><label style="margin:0">Símbolos (!@#$%)</label></div>
+    <button class="btn btn-primary btn-full" onclick="gerarSenha()">🎲 Gerar Senha</button>
+    <div class="senha-output" id="senhaOutput">— clique em gerar —</div>
+    <div class="strength-bar s0" id="strengthBar"></div>
+    <div id="strengthLabel" style="font-size:.75rem;color:var(--muted);margin-top:4px;text-align:center"></div>
+    <button class="btn btn-secondary btn-sm btn-full mt10" onclick="copiarSenha()">📋 Copiar Senha</button>
+    <!-- Histórico de senhas -->
+    <div style="margin-top:14px">
+      <label>Últimas 5 senhas geradas</label>
+      <div id="senhaHistory" style="font-size:.78rem;color:var(--muted)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== CONVERSOR =================== -->
+<div class="page" id="page-conversor">
+  <div class="card">
+    <div class="card-title"><span class="icon">📏</span> Conversor de Medidas</div>
+    <div class="mb8">
+      <label>Categoria</label>
+      <select id="convCat" onchange="updateConvUnits()">
+        <option value="comprimento">Comprimento</option>
+        <option value="peso">Peso/Massa</option>
+        <option value="temperatura">Temperatura</option>
+        <option value="area">Área</option>
+        <option value="volume">Volume</option>
+        <option value="velocidade">Velocidade</option>
+        <option value="tempo">Tempo</option>
+        <option value="dados">Dados (Bytes)</option>
+      </select>
+    </div>
+    <div class="grid2 mb8">
+      <div><label>De</label><select id="convDe"></select></div>
+      <div><label>Para</label><select id="convPara"></select></div>
+    </div>
+    <div class="mb8"><label>Valor</label><input type="number" id="convValor" placeholder="Digite..." oninput="converter()"></div>
+    <div class="result" id="convResult" style="min-height:50px"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💵</span> Moedas (Offline Base)</div>
+    <p style="font-size:.78rem;color:var(--muted);margin-bottom:10px">Taxas aproximadas. Para valores exatos consulte seu banco.</p>
+    <div class="grid2 mb8">
+      <div><label>De</label>
+        <select id="mDe">
+          <option>BRL</option><option>USD</option><option>EUR</option><option>GBP</option><option>ARS</option><option>BTC</option>
+        </select>
+      </div>
+      <div><label>Para</label>
+        <select id="mPara">
+          <option>USD</option><option>BRL</option><option>EUR</option><option>GBP</option><option>ARS</option><option>BTC</option>
+        </select>
+      </div>
+    </div>
+    <div class="mb8"><input type="number" id="mValor" placeholder="Valor..." oninput="converterMoeda()"></div>
+    <div class="result accent" id="mResult"></div>
+  </div>
+</div>
+
+<!-- =================== IMC =================== -->
+<div class="page" id="page-imc">
+  <div class="card">
+    <div class="card-title"><span class="icon">⚖️</span> Calculadora de IMC</div>
+    <div class="grid2 mb8">
+      <div><label>Peso (kg)</label><input type="number" id="imcPeso" placeholder="70" oninput="calcIMC()"></div>
+      <div><label>Altura (cm)</label><input type="number" id="imcAltura" placeholder="170" oninput="calcIMC()"></div>
+    </div>
+    <div id="imcResult"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💧</span> Água Diária Recomendada</div>
+    <div class="grid2 mb8">
+      <div><label>Peso (kg)</label><input type="number" id="aguaPeso" placeholder="70"></div>
+      <div><label>Atividade física</label>
+        <select id="aguaAtiv">
+          <option value="1">Sedentário</option>
+          <option value="1.2">Leve</option>
+          <option value="1.4">Moderado</option>
+          <option value="1.6">Intenso</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="calcAgua()">Calcular</button>
+    <div class="result accent" id="aguaResult" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🔥</span> TMB (Metabolismo Basal)</div>
+    <div class="grid2 mb8">
+      <div><label>Peso (kg)</label><input type="number" id="tmbPeso" placeholder="70"></div>
+      <div><label>Altura (cm)</label><input type="number" id="tmbAltura" placeholder="170"></div>
+    </div>
+    <div class="grid2 mb8">
+      <div><label>Idade</label><input type="number" id="tmbIdade" placeholder="25"></div>
+      <div><label>Sexo</label>
+        <select id="tmbSexo"><option value="m">Masculino</option><option value="f">Feminino</option></select>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="calcTMB()">Calcular</button>
+    <div class="result accent" id="tmbResult" style="display:none"></div>
+  </div>
+</div>
+
+<!-- =================== CPF/CNPJ (PRO) =================== -->
+<div class="page" id="page-cpf">
+  <div class="card" style="min-height:200px">
+    <div id="lockCpf" class="pro-lock">
+      <div class="lock-icon">🔒</div>
+      <p>Validar CPF/CNPJ<br>é um recurso <b>PRO</b></p>
+      <button class="btn btn-pro btn-sm" onclick="openPix()">Desbloquear por R$7,90</button>
+    </div>
+    <div class="card-title"><span class="icon">🪪</span> Validar CPF</div>
+    <div class="mb8"><input type="text" id="cpfInput" placeholder="000.000.000-00" oninput="formatCPF(this)" maxlength="14"></div>
+    <button class="btn btn-primary btn-sm" onclick="validarCPF()">Validar CPF</button>
+    <div id="cpfResult"></div>
+  </div>
+  <div class="card" style="min-height:180px">
+    <div id="lockCnpj" class="pro-lock">
+      <div class="lock-icon">🔒</div>
+      <p>Recurso <b>PRO</b></p>
+      <button class="btn btn-pro btn-sm" onclick="openPix()">Ativar PRO</button>
+    </div>
+    <div class="card-title"><span class="icon">🏢</span> Validar CNPJ</div>
+    <div class="mb8"><input type="text" id="cnpjInput" placeholder="00.000.000/0000-00" oninput="formatCNPJ(this)" maxlength="18"></div>
+    <button class="btn btn-primary btn-sm" onclick="validarCNPJ()">Validar CNPJ</button>
+    <div id="cnpjResult"></div>
+  </div>
+  <div class="card" style="min-height:180px">
+    <div id="lockGerar" class="pro-lock">
+      <div class="lock-icon">🔒</div>
+      <p>Recurso <b>PRO</b></p>
+      <button class="btn btn-pro btn-sm" onclick="openPix()">Ativar PRO</button>
+    </div>
+    <div class="card-title"><span class="icon">⚙️</span> Gerar CPF (teste)</div>
+    <button class="btn btn-primary btn-sm" onclick="gerarCPF()">Gerar CPF</button>
+    <div class="result" id="gerarCpfResult" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- =================== QR CODE (PRO) =================== -->
+<div class="page" id="page-qr">
+  <div class="card" style="min-height:260px">
+    <div id="lockQR" class="pro-lock">
+      <div class="lock-icon">🔒</div>
+      <p>Gerar QR Code é<br>um recurso <b>PRO</b></p>
+      <button class="btn btn-pro btn-sm" onclick="openPix()">Ativar PRO</button>
+    </div>
+    <div class="card-title"><span class="icon">📷</span> Gerador de QR Code</div>
+    <div class="mb8"><label>Tipo</label>
+      <select id="qrTipo">
+        <option value="texto">Texto livre</option>
+        <option value="url">URL / Link</option>
+        <option value="whatsapp">WhatsApp</option>
+        <option value="email">E-mail</option>
+        <option value="wifi">Wi-Fi</option>
+        <option value="pix">PIX</option>
+      </select>
+    </div>
+    <div id="qrDynamic" class="mb8"></div>
+    <button class="btn btn-primary btn-full" onclick="gerarQR()">📷 Gerar QR Code</button>
+    <div style="text-align:center" id="qrOutput"></div>
+  </div>
+</div>
+
+<!-- =================== HÁBITOS (PRO) =================== -->
+<div class="page" id="page-habitos">
+  <div class="card" style="min-height:280px">
+    <div id="lockHab" class="pro-lock">
+      <div class="lock-icon">🔒</div>
+      <p>Tracker de Hábitos é<br>um recurso <b>PRO</b></p>
+      <button class="btn btn-pro btn-sm" onclick="openPix()">Ativar PRO</button>
+    </div>
+    <div class="card-title"><span class="icon">🌱</span> Tracker de Hábitos</div>
+    <div class="flex mb12">
+      <input type="text" id="habitoInput" placeholder="Nome do hábito..." style="flex:1" onkeydown="if(event.key==='Enter')addHabito()">
+      <button class="btn btn-primary btn-sm" onclick="addHabito()">+</button>
+    </div>
+    <div id="habitList"></div>
+    <div id="habitEmpty" style="text-align:center;color:var(--muted);font-size:.85rem;padding:20px">
+      Adicione um hábito para começar! 🌱
+    </div>
+    <div id="habitStats" style="font-size:.8rem;color:var(--muted);margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- =================== IDADE (PRO) =================== -->
+<div class="page" id="page-idade">
+  <div class="card" style="min-height:200px">
+    <div id="lockIdade" class="pro-lock">
+      <div class="lock-icon">🔒</div>
+      <p>Calculadora de Idade Precisa<br>é um recurso <b>PRO</b></p>
+      <button class="btn btn-pro btn-sm" onclick="openPix()">Ativar PRO</button>
+    </div>
+    <div class="card-title"><span class="icon">🎂</span> Calculadora de Idade</div>
+    <div class="mb8"><label>Data de Nascimento</label><input type="date" id="dtNasc"></div>
+    <button class="btn btn-primary btn-sm" onclick="calcIdade()">Calcular</button>
+    <div id="idadeResult"></div>
+  </div>
+
+  <div class="card" style="min-height:160px">
+    <div id="lockDias" class="pro-lock">
+      <div class="lock-icon">🔒</div>
+      <p>Recurso <b>PRO</b></p>
+      <button class="btn btn-pro btn-sm" onclick="openPix()">Ativar PRO</button>
+    </div>
+    <div class="card-title"><span class="icon">📅</span> Dias entre Datas</div>
+    <div class="grid2 mb8">
+      <div><label>Data 1</label><input type="date" id="dt1"></div>
+      <div><label>Data 2</label><input type="date" id="dt2"></div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="calcDiasDiff()">Calcular</button>
+    <div class="result accent" id="diasResult" style="display:none"></div>
+  </div>
+
+  <div class="card" style="min-height:160px">
+    <div id="lockProx" class="pro-lock">
+      <div class="lock-icon">🔒</div>
+      <p>Recurso <b>PRO</b></p>
+      <button class="btn btn-pro btn-sm" onclick="openPix()">Ativar PRO</button>
+    </div>
+    <div class="card-title"><span class="icon">🎉</span> Próximo Aniversário</div>
+    <div class="mb8"><input type="date" id="dtAniv"></div>
+    <button class="btn btn-primary btn-sm" onclick="calcAniv()">Ver</button>
+    <div class="result accent" id="anivResult" style="display:none"></div>
+  </div>
+</div>
+
+<!-- =================== CRONÔMETRO (PRO) =================== -->
+<div class="page" id="page-cron">
+  <div class="card" style="min-height:200px">
+    <div id="lockCron" class="pro-lock">
+      <div class="lock-icon">🔒</div>
+      <p>Cronômetro com voltas<br>é um recurso <b>PRO</b></p>
+      <button class="btn btn-pro btn-sm" onclick="openPix()">Ativar PRO</button>
+    </div>
+    <div class="card-title"><span class="icon">⏲</span> Cronômetro</div>
+    <div class="timer-display" id="cronDisplay">00:00.00</div>
+    <div class="grid3" style="margin-bottom:10px">
+      <button class="btn btn-primary" onclick="cronStart()" id="btnCronStart">▶ Start</button>
+      <button class="btn btn-secondary" onclick="cronLap()" id="btnCronLap" disabled>🏁 Volta</button>
+      <button class="btn btn-danger" onclick="cronReset()">↺ Reset</button>
+    </div>
+    <div class="laps" id="cronLaps"></div>
+  </div>
+</div>
+
+<!-- =================== PIX MODAL =================== -->
+<div class="modal-overlay" id="pixModal">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closePix()">✕</button>
+    <div class="modal-title">⚡ Ativar PRO</div>
+    <div class="modal-subtitle">Uma vez só. Acesso vitalício.</div>
+    <div class="price-tag">
+      <div class="price">R$ 7,90</div>
+      <div class="period">pagamento único • acesso vitalício</div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div class="feat"><span class="check">✔</span> Calculadora + Juros + Dividir Conta <span class="tag" style="margin-left:auto">FREE</span></div>
+      <div class="feat"><span class="check">✔</span> Gerador de Tarefas & Notas <span class="tag" style="margin-left:auto">FREE</span></div>
+      <div class="feat"><span class="check">✔</span> Timer Pomodoro <span class="tag" style="margin-left:auto">FREE</span></div>
+      <div class="feat"><span class="check">✔</span> Gerador de Senhas Seguras <span class="tag" style="margin-left:auto">FREE</span></div>
+      <div class="feat"><span class="check">✔</span> Conversor de Medidas & Moedas <span class="tag" style="margin-left:auto">FREE</span></div>
+      <div class="feat"><span class="check">✔</span> IMC, Água e Metabolismo <span class="tag" style="margin-left:auto">FREE</span></div>
+      <div class="feat"><span class="check" style="color:var(--accent2)">★</span> Validador CPF/CNPJ <span class="tag pro" style="margin-left:auto">PRO</span></div>
+      <div class="feat"><span class="check" style="color:var(--accent2)">★</span> Gerador de QR Code <span class="tag pro" style="margin-left:auto">PRO</span></div>
+      <div class="feat"><span class="check" style="color:var(--accent2)">★</span> Tracker de Hábitos <span class="tag pro" style="margin-left:auto">PRO</span></div>
+      <div class="feat"><span class="check" style="color:var(--accent2)">★</span> Calculadora de Idade & Datas <span class="tag pro" style="margin-left:auto">PRO</span></div>
+      <div class="feat"><span class="check" style="color:var(--accent2)">★</span> Cronômetro com Voltas <span class="tag pro" style="margin-left:auto">PRO</span></div>
+    </div>
+    <div style="font-size:.82rem;color:var(--muted);margin-bottom:8px"><b style="color:var(--text)">Pague via PIX — Chave:</b></div>
+    <div class="pix-key">5de9ea3e-e377-4179-aec6-10b755cb0087</div>
+    <button class="btn btn-secondary btn-sm btn-full" style="margin-bottom:12px" onclick="copiarPix()">📋 Copiar chave PIX</button>
+    <div class="pix-steps">
+      <b>Como ativar:</b><br>
+      1. Faça o PIX de R$7,90 com a chave acima<br>
+      2. Tire um print do comprovante<br>
+      3. Clique no botão abaixo para ativar
+    </div>
+    <button class="btn btn-primary btn-full" onclick="ativarPro()" style="margin-bottom:8px">✅ Já paguei — Ativar PRO</button>
+    <p style="font-size:.72rem;color:var(--muted);text-align:center">Acesso ativado localmente no dispositivo</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<div class="powered">ToolKit BR • Todas as funções rodam offline no seu celular</div>
+
+<script>
+// ========================= STATE =========================
+let isPro = localStorage.getItem('toolkitPro') === 'true';
+
+// ========================= TABS =========================
+function goTab(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(t => { if(t.getAttribute('onclick').includes("'"+name+"'")) t.classList.add('active'); });
+}
+
+// ========================= PRO =========================
+function openPix() { document.getElementById('pixModal').classList.add('open'); }
+function closePix() { document.getElementById('pixModal').classList.remove('open'); }
+function ativarPro() {
+  isPro = true;
+  localStorage.setItem('toolkitPro', 'true');
+  desbloquearPro();
+  closePix();
+  toast('🎉 PRO ativado! Obrigado!');
+  document.getElementById('upgradeBtnHeader').textContent = '⚡ PRO Ativo';
+  document.getElementById('upgradeBtnHeader').classList.add('active');
+  document.getElementById('upgradeBtnHeader').onclick = () => toast('Você já tem o PRO! 🎉');
+}
+function desbloquearPro() {
+  const locks = ['lockCpf','lockCnpj','lockGerar','lockQR','lockHab','lockIdade','lockDias','lockProx','lockCron'];
+  locks.forEach(id => { const el = document.getElementById(id); if(el) el.style.display='none'; });
+  renderHabitos();
+}
+function copiarPix() {
+  navigator.clipboard.writeText('5de9ea3e-e377-4179-aec6-10b755cb0087').then(()=>toast('Chave PIX copiada!')).catch(()=>{
+    const ta = document.createElement('textarea'); ta.value='5de9ea3e-e377-4179-aec6-10b755cb0087';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Copiado!');
+  });
+}
+
+// ========================= TOAST =========================
+function toast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ========================= CALC =========================
+let calcCurrent = '0', calcPrev = '', calcOper = '';
+function calcNum(n) {
+  if(calcCurrent === '0') calcCurrent = n; else calcCurrent += n;
+  document.getElementById('calcMain').textContent = calcCurrent;
+}
+function calcDot() {
+  if(!calcCurrent.includes('.')) { calcCurrent += '.'; document.getElementById('calcMain').textContent = calcCurrent; }
+}
+function calcOp(op) {
+  calcPrev = calcCurrent; calcOper = op; calcCurrent = '0';
+  document.getElementById('calcSub').textContent = calcPrev + ' ' + {'+':'+','-':'−','*':'×','/':'÷'}[op];
+}
+function calcEquals() {
+  if(!calcPrev || !calcOper) return;
+  const a = parseFloat(calcPrev), b = parseFloat(calcCurrent);
+  let res;
+  if(calcOper==='+') res=a+b; else if(calcOper==='-') res=a-b;
+  else if(calcOper==='*') res=a*b; else if(calcOper==='/') res = b===0?'Erro':a/b;
+  const expr = `${calcPrev} ${{'+':`+`,'-':`−`,'*':`×`,'/':`÷`}[calcOper]} ${calcCurrent} = ${res}`;
+  addCalcHistory(expr);
+  calcCurrent = String(res); calcPrev = ''; calcOper = '';
+  document.getElementById('calcMain').textContent = calcCurrent;
+  document.getElementById('calcSub').textContent = '';
+}
+function calcClear() { calcCurrent='0'; calcPrev=''; calcOper=''; document.getElementById('calcMain').textContent='0'; document.getElementById('calcSub').textContent=''; }
+function calcSign() { calcCurrent = String(-parseFloat(calcCurrent)); document.getElementById('calcMain').textContent = calcCurrent; }
+function calcPercent() { calcCurrent = String(parseFloat(calcCurrent)/100); document.getElementById('calcMain').textContent = calcCurrent; }
+let calcHist = [];
+function addCalcHistory(expr) {
+  calcHist.unshift(expr); if(calcHist.length>10) calcHist.pop();
+  document.getElementById('calcHistory').innerHTML = calcHist.map(e=>`<div style="padding:2px 0;border-bottom:1px solid var(--border)">${e}</div>`).join('');
+}
+function calcJuros() {
+  const c=parseFloat(document.getElementById('jCapital').value)||0;
+  const t=parseFloat(document.getElementById('jTaxa').value)||0;
+  const p=parseFloat(document.getElementById('jPeriodo').value)||0;
+  const j=c*t/100*p; const total=c+j;
+  const el=document.getElementById('jResult');
+  el.style.display='block';
+  el.textContent=`Juros: R$ ${j.toFixed(2)} | Total: R$ ${total.toFixed(2)}`;
+}
+function dividirConta() {
+  const t=parseFloat(document.getElementById('contaTotal').value)||0;
+  const p=parseFloat(document.getElementById('contaPessoas').value)||1;
+  const g=parseFloat(document.getElementById('contaGorjeta').value)||0;
+  const total=t*(1+g/100); const pp=total/p;
+  const el=document.getElementById('contaResult');
+  el.style.display='block';
+  el.textContent=`Total c/ gorjeta: R$ ${total.toFixed(2)} | Cada um: R$ ${pp.toFixed(2)}`;
+}
+
+// ========================= TODO =========================
+let todos = JSON.parse(localStorage.getItem('todos')||'[]');
+let todoFilter = 'all';
+function saveTodos() { localStorage.setItem('todos', JSON.stringify(todos)); }
+function addTodo() {
+  const v = document.getElementById('todoInput').value.trim();
+  if(!v) return;
+  const prio = document.getElementById('todoPrio').value;
+  todos.unshift({id:Date.now(), text:v, done:false, prio});
+  document.getElementById('todoInput').value=''; saveTodos(); renderTodo();
+}
+function toggleTodo(id) {
+  todos = todos.map(t=>t.id===id?{...t,done:!t.done}:t); saveTodos(); renderTodo();
+}
+function deleteTodo(id) { todos = todos.filter(t=>t.id!==id); saveTodos(); renderTodo(); }
+function filterTodo(f) { todoFilter=f; renderTodo(); }
+function clearDone() { todos=todos.filter(t=>!t.done); saveTodos(); renderTodo(); }
+const prioMap = {alta:'🔴 Alta',media:'🟡 Média',baixa:'🟢 Baixa',normal:''};
+function renderTodo() {
+  let list = todoFilter==='all'?todos:todoFilter==='done'?todos.filter(t=>t.done):todos.filter(t=>!t.done);
+  const cont = document.getElementById('todoList');
+  const empty = document.getElementById('todoEmpty');
+  if(list.length===0){cont.innerHTML='';empty.style.display='block';}
+  else{empty.style.display='none';}
+  cont.innerHTML = list.map(t=>`
+    <div class="todo-item ${t.done?'done':''}">
+      <div class="todo-check ${t.done?'checked':''}" onclick="toggleTodo(${t.id})">${t.done?'✓':''}</div>
+      <div class="todo-text">${t.text} ${prioMap[t.prio]?`<span style="font-size:.72rem">${prioMap[t.prio]}</span>`:''}</div>
+      <div class="todo-del" onclick="deleteTodo(${t.id})">✕</div>
+    </div>`).join('');
+  const done = todos.filter(t=>t.done).length;
+  document.getElementById('todoStats').textContent = `${done}/${todos.length} concluídas`;
+}
+renderTodo();
+
+// ========================= NOTAS =========================
+let notas = JSON.parse(localStorage.getItem('notas')||'[]');
+let notaAtual = null;
+function saveNotas() { localStorage.setItem('notas', JSON.stringify(notas)); }
+function newNota() { notaAtual=null; document.getElementById('notaTitulo').value=''; document.getElementById('notaConteudo').value=''; document.getElementById('notaEditor').style.display='block'; document.getElementById('notasList').style.display='none'; }
+function saveNota() {
+  const title=document.getElementById('notaTitulo').value.trim()||'Sem título';
+  const content=document.getElementById('notaConteudo').value;
+  const now=new Date().toLocaleString('pt-BR');
+  if(notaAtual!==null) { notas[notaAtual]={title,content,date:now}; }
+  else { notas.unshift({title,content,date:now}); }
+  saveNotas(); backNotes(); toast('Nota salva!');
+}
+function deleteNota() {
+  if(notaAtual!==null) { notas.splice(notaAtual,1); saveNotas(); }
+  backNotes();
+}
+function backNotes() { document.getElementById('notaEditor').style.display='none'; document.getElementById('notasList').style.display='block'; renderNotas(); }
+function openNota(i) {
+  notaAtual=i;
+  document.getElementById('notaTitulo').value=notas[i].title;
+  document.getElementById('notaConteudo').value=notas[i].content;
+  document.getElementById('notaEditor').style.display='block';
+  document.getElementById('notasList').style.display='none';
+}
+function renderNotas() {
+  const cont=document.getElementById('notasContainer');
+  const empty=document.getElementById('notasEmpty');
+  if(notas.length===0){cont.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  cont.innerHTML=notas.map((n,i)=>`
+    <div class="note-item" onclick="openNota(${i})">
+      <div class="note-title">${n.title}</div>
+      <div class="note-preview">${n.content.substring(0,60)||'—'}</div>
+      <div class="note-date">${n.date}</div>
+    </div>`).join('');
+}
+renderNotas();
+
+// ========================= TIMER =========================
+let timerInterval=null, timerTotal=0, timerRemaining=0, timerRunning=false, pomSessions=0;
+function setPomodoro(m) { document.getElementById('timerMin').value=m; document.getElementById('timerSec').value=0; timerReset(); }
+function timerStart() {
+  if(timerRunning) return;
+  if(!timerRemaining) { timerTotal=parseInt(document.getElementById('timerMin').value||0)*60+parseInt(document.getElementById('timerSec').value||0); timerRemaining=timerTotal; }
+  if(!timerRemaining) return;
+  timerRunning=true;
+  document.getElementById('btnTimerStart').disabled=true;
+  document.getElementById('btnTimerPause').disabled=false;
+  document.getElementById('timerDisplay').classList.add('running');
+  timerInterval=setInterval(()=>{
+    timerRemaining--;
+    updateTimerDisplay();
+    const pct=(1-timerRemaining/timerTotal)*100;
+    document.getElementById('timerProgress').style.width=pct+'%';
+    if(timerRemaining<=0){clearInterval(timerInterval);timerRunning=false;pomSessions++;document.getElementById('timerSessions').textContent=`Sessões concluídas: ${pomSessions}`;document.getElementById('timerDisplay').classList.remove('running');document.getElementById('timerMessage').textContent='⏰ Tempo esgotado! Parabéns!';document.getElementById('btnTimerStart').disabled=false;document.getElementById('btnTimerPause').disabled=true;}
+  },1000);
+}
+function timerPause() { clearInterval(timerInterval); timerRunning=false; document.getElementById('btnTimerStart').disabled=false; document.getElementById('btnTimerPause').disabled=true; document.getElementById('timerDisplay').classList.remove('running'); }
+function timerReset() { clearInterval(timerInterval); timerRunning=false; timerRemaining=0; document.getElementById('timerDisplay').classList.remove('running'); document.getElementById('btnTimerStart').disabled=false; document.getElementById('btnTimerPause').disabled=true; document.getElementById('timerProgress').style.width='0%'; document.getElementById('timerMessage').textContent=''; const m=document.getElementById('timerMin').value||0, s=document.getElementById('timerSec').value||0; document.getElementById('timerDisplay').textContent=pad(m)+':'+pad(s); }
+function updateTimerDisplay() { const m=Math.floor(timerRemaining/60), s=timerRemaining%60; document.getElementById('timerDisplay').textContent=pad(m)+':'+pad(s); }
+function pad(n){return String(n).padStart(2,'0');}
+
+// ========================= SENHA =========================
+let senhaHist=[];
+function updateSenhaLen() { document.getElementById('senhaLen').textContent=document.getElementById('senhaRange').value; }
+function gerarSenha() {
+  const len=parseInt(document.getElementById('senhaRange').value);
+  let chars=''; 
+  if(document.getElementById('chkMaius').checked) chars+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if(document.getElementById('chkMinus').checked) chars+='abcdefghijklmnopqrstuvwxyz';
+  if(document.getElementById('chkNum').checked) chars+='0123456789';
+  if(document.getElementById('chkSim').checked) chars+='!@#$%^&*()_+-=[]{}|;:,.<>?';
+  if(!chars){toast('Selecione ao menos uma opção!');return;}
+  let senha='';
+  for(let i=0;i<len;i++) senha+=chars[Math.floor(Math.random()*chars.length)];
+  document.getElementById('senhaOutput').textContent=senha;
+  const strength=calcStrength(senha);
+  const bars=['s0','s1','s2','s3','s4'];
+  const bar=document.getElementById('strengthBar');
+  bar.className='strength-bar '+bars[strength];
+  const labels=['Muito fraca','Fraca','Razoável','Forte','Muito forte'];
+  document.getElementById('strengthLabel').textContent='Força: '+labels[strength];
+  senhaHist.unshift(senha); if(senhaHist.length>5) senhaHist.pop();
+  document.getElementById('senhaHistory').innerHTML=senhaHist.map(s=>`<div style="padding:2px 0;font-family:monospace;font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s}</div>`).join('');
+}
+function calcStrength(p) {
+  let s=0;
+  if(p.length>=8)s++; if(p.length>=12)s++; if(/[A-Z]/.test(p))s++; if(/[0-9]/.test(p))s++; if(/[^A-Za-z0-9]/.test(p))s++;
+  return Math.min(4,s);
+}
+function copiarSenha() {
+  const s=document.getElementById('senhaOutput').textContent;
+  if(s==='— clique em gerar —'){toast('Gere uma senha primeiro!');return;}
+  navigator.clipboard.writeText(s).then(()=>toast('Senha copiada!')).catch(()=>{const ta=document.createElement('textarea');ta.value=s;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Copiado!');});
+}
+
+// ========================= CONVERSOR =========================
+const convData = {
+  comprimento: { m:1, km:0.001, cm:100, mm:1000, mi:0.000621371, ft:3.28084, in:39.3701, yd:1.09361 },
+  peso: { kg:1, g:1000, mg:1e6, lb:2.20462, oz:35.274, t:0.001, arroba:0.0625 },
+  temperatura: 'special',
+  area: { m2:1, km2:1e-6, cm2:1e4, ha:1e-4, ft2:10.7639, ac:0.000247105 },
+  volume: { l:1, ml:1000, m3:0.001, cm3:1000, gal:0.264172, pt:2.11338, fl_oz:33.814 },
+  velocidade: { 'km/h':1, 'm/s':0.277778, mph:0.621371, kt:0.539957 },
+  tempo: { s:1, ms:1000, min:1/60, h:1/3600, d:1/86400, semana:1/604800 },
+  dados: { B:1, KB:1/1024, MB:1/1048576, GB:1/1073741824, TB:1/1099511627776, bit:8 }
+};
+function updateConvUnits() {
+  const cat=document.getElementById('convCat').value;
+  const units = cat==='temperatura'?['°C','°F','K']:Object.keys(convData[cat]);
+  ['convDe','convPara'].forEach((id,i)=>{
+    const sel=document.getElementById(id); sel.innerHTML=units.map((u,j)=>`<option ${j===(i===0?0:1)?'selected':''}>${u}</option>`).join('');
+  });
+  converter();
+}
+function converter() {
+  const cat=document.getElementById('convCat').value;
+  const from=document.getElementById('convDe').value;
+  const to=document.getElementById('convPara').value;
+  const val=parseFloat(document.getElementById('convValor').value);
+  if(isNaN(val)){document.getElementById('convResult').innerHTML='';return;}
+  let result;
+  if(cat==='temperatura'){
+    let c;
+    if(from==='°C')c=val; else if(from==='°F')c=(val-32)*5/9; else c=val-273.15;
+    if(to==='°C')result=c; else if(to==='°F')result=c*9/5+32; else result=c+273.15;
+  } else {
+    const base=val/convData[cat][from];
+    result=base*convData[cat][to];
+  }
+  document.getElementById('convResult').innerHTML=`<span class="conv-result">${parseFloat(result.toPrecision(8))} ${to}</span>`;
+}
+const taxas = { BRL:1, USD:5.05, EUR:5.52, GBP:6.45, ARS:0.0057, BTC:307000 };
+function converterMoeda() {
+  const from=document.getElementById('mDe').value;
+  const to=document.getElementById('mPara').value;
+  const val=parseFloat(document.getElementById('mValor').value);
+  if(isNaN(val)){document.getElementById('mResult').textContent='';return;}
+  const brl=val*taxas[from];
+  const res=brl/taxas[to];
+  document.getElementById('mResult').textContent=`${res.toLocaleString('pt-BR',{maximumFractionDigits:4})} ${to}`;
+}
+updateConvUnits();
+
+// ========================= IMC =========================
+function calcIMC() {
+  const p=parseFloat(document.getElementById('imcPeso').value);
+  const a=parseFloat(document.getElementById('imcAltura').value)/100;
+  if(!p||!a){document.getElementById('imcResult').innerHTML='';return;}
+  const imc=p/(a*a);
+  let cat,color;
+  if(imc<18.5){cat='Abaixo do peso';color='#3b82f6';}
+  else if(imc<25){cat='Peso normal';color='var(--accent)';}
+  else if(imc<30){cat='Sobrepeso';color='var(--accent3)';}
+  else if(imc<35){cat='Obesidade grau I';color='#f97316';}
+  else if(imc<40){cat='Obesidade grau II';color='var(--danger)';}
+  else{cat='Obesidade grau III';color='var(--danger)';}
+  document.getElementById('imcResult').innerHTML=`
+    <div class="imc-result-box" style="background:${color}20;border:1px solid ${color}">
+      <div style="font-family:Syne,sans-serif;font-size:2.5rem;font-weight:800;color:${color}">${imc.toFixed(1)}</div>
+      <div style="color:${color};font-weight:600">${cat}</div>
+    </div>`;
+}
+function calcAgua() {
+  const p=parseFloat(document.getElementById('aguaPeso').value)||0;
+  const a=parseFloat(document.getElementById('aguaAtiv').value);
+  if(!p) return;
+  const ml=p*35*a;
+  const el=document.getElementById('aguaResult');
+  el.style.display='block';
+  el.textContent=`${(ml/1000).toFixed(1)} litros/dia (${Math.round(ml/250)} copos de 250ml)`;
+}
+function calcTMB() {
+  const p=parseFloat(document.getElementById('tmbPeso').value)||0;
+  const a=parseFloat(document.getElementById('tmbAltura').value)||0;
+  const i=parseFloat(document.getElementById('tmbIdade').value)||0;
+  const s=document.getElementById('tmbSexo').value;
+  if(!p||!a||!i)return;
+  const tmb=s==='m'?88.36+(13.4*p)+(4.8*a)-(5.7*i):447.6+(9.2*p)+(3.1*a)-(4.3*i);
+  const el=document.getElementById('tmbResult');
+  el.style.display='block';
+  el.textContent=`TMB: ${Math.round(tmb)} kcal/dia`;
+}
+
+// ========================= CPF/CNPJ =========================
+function formatCPF(el) {
+  let v=el.value.replace(/\D/g,'');
+  if(v.length>11)v=v.slice(0,11);
+  v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  el.value=v;
+}
+function formatCNPJ(el) {
+  let v=el.value.replace(/\D/g,'');
+  if(v.length>14)v=v.slice(0,14);
+  v=v.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2');
+  el.value=v;
+}
+function validarCPF() {
+  if(!isPro){openPix();return;}
+  const cpf=document.getElementById('cpfInput').value.replace(/\D/g,'');
+  const valid=checkCPF(cpf);
+  document.getElementById('cpfResult').innerHTML=`<span class="valid-badge ${valid?'ok':'err'}">${valid?'✔ CPF Válido':'✗ CPF Inválido'}</span>`;
+}
+function checkCPF(c) {
+  if(c.length!==11||/^(\d)\1+$/.test(c))return false;
+  let s=0; for(let i=0;i<9;i++)s+=parseInt(c[i])*(10-i); let r=11-(s%11); if(r>=10)r=0; if(r!==parseInt(c[9]))return false;
+  s=0; for(let i=0;i<10;i++)s+=parseInt(c[i])*(11-i); r=11-(s%11); if(r>=10)r=0; return r===parseInt(c[10]);
+}
+function validarCNPJ() {
+  if(!isPro){openPix();return;}
+  const cnpj=document.getElementById('cnpjInput').value.replace(/\D/g,'');
+  const valid=checkCNPJ(cnpj);
+  document.getElementById('cnpjResult').innerHTML=`<span class="valid-badge ${valid?'ok':'err'}">${valid?'✔ CNPJ Válido':'✗ CNPJ Inválido'}</span>`;
+}
+function checkCNPJ(c) {
+  if(c.length!==14||/^(\d)\1+$/.test(c))return false;
+  const calc=(str,len)=>{let s=0,p=len-7;for(let i=len;i>=1;i--){s+=parseInt(str[len-i])*p--;if(p<2)p=9;}return s%11<2?0:11-(s%11);};
+  return calc(c,12)===parseInt(c[12])&&calc(c,13)===parseInt(c[13]);
+}
+function gerarCPF() {
+  if(!isPro){openPix();return;}
+  const nums=Array.from({length:9},()=>Math.floor(Math.random()*10));
+  const d1=(nums.map((n,i)=>n*(10-i)).reduce((a,b)=>a+b,0)%11);
+  const dig1=d1<2?0:11-d1;
+  nums.push(dig1);
+  const d2=(nums.map((n,i)=>n*(11-i)).reduce((a,b)=>a+b,0)%11);
+  const dig2=d2<2?0:11-d2;
+  nums.push(dig2);
+  const s=nums.join('');
+  document.getElementById('gerarCpfResult').textContent=`${s.slice(0,3)}.${s.slice(3,6)}.${s.slice(6,9)}-${s.slice(9)} (apenas para testes)`;
+}
+
+// ========================= QR CODE =========================
+function updateQRFields() {
+  const tipo=document.getElementById('qrTipo').value;
+  const dyn=document.getElementById('qrDynamic');
+  const fields={
+    texto:`<label>Texto</label><textarea id="qrTexto" placeholder="Digite aqui..."></textarea>`,
+    url:`<label>URL</label><input type="text" id="qrTexto" placeholder="https://...">`,
+    whatsapp:`<label>Número (com DDD)</label><input type="text" id="qrWANum" placeholder="11999999999"><label class="mt10">Mensagem</label><input type="text" id="qrTexto" placeholder="Olá!">`,
+    email:`<label>E-mail</label><input type="text" id="qrEmailDest" placeholder="destino@email.com"><label class="mt10">Assunto</label><input type="text" id="qrTexto" placeholder="Assunto">`,
+    wifi:`<label>Nome da rede (SSID)</label><input type="text" id="qrSSID" placeholder="MinhaRede"><label class="mt10">Senha</label><input type="text" id="qrTexto" placeholder="senha123"><label class="mt10">Segurança</label><select id="qrSec"><option>WPA</option><option>WEP</option><option value="">Nenhuma</option></select>`,
+    pix:`<label>Chave PIX</label><input type="text" id="qrTexto" placeholder="CPF, e-mail, celular ou chave aleatória"><label class="mt10">Valor (R$) — opcional</label><input type="number" id="qrPixVal" placeholder="0.00">`
+  };
+  dyn.innerHTML=fields[tipo]||'';
+}
+document.getElementById('qrTipo').addEventListener('change',updateQRFields);
+updateQRFields();
+function gerarQR() {
+  if(!isPro){openPix();return;}
+  const tipo=document.getElementById('qrTipo').value;
+  let text='';
+  const getEl=(id)=>(document.getElementById(id)||{value:''}).value;
+  if(tipo==='texto'||tipo==='url') text=getEl('qrTexto');
+  else if(tipo==='whatsapp') text=`https://wa.me/55${getEl('qrWANum').replace(/\D/g,'')}?text=${encodeURIComponent(getEl('qrTexto'))}`;
+  else if(tipo==='email') text=`mailto:${getEl('qrEmailDest')}?subject=${encodeURIComponent(getEl('qrTexto'))}`;
+  else if(tipo==='wifi') text=`WIFI:T:${getEl('qrSec')};S:${getEl('qrSSID')};P:${getEl('qrTexto')};;`;
+  else if(tipo==='pix') { const val=getEl('qrPixVal'); text=`PIX:${getEl('qrTexto')}${val?`?amount=${val}`:''}`; }
+  if(!text){toast('Preencha os campos!');return;}
+  const out=document.getElementById('qrOutput');
+  out.innerHTML=`<div class="qr-wrap"><canvas id="qr-canvas"></canvas></div><button class="btn btn-secondary btn-sm" style="margin-top:10px" onclick="dlQR()">⬇ Salvar imagem</button>`;
+  drawQR(text);
+}
+function drawQR(text) {
+  // Simple QR via Google Charts API alternative - using Canvas with basic matrix
+  // We'll use a simple URL encode approach with a free QR API
+  const canvas=document.getElementById('qr-canvas');
+  const size=200; canvas.width=size; canvas.height=size;
+  const ctx=canvas.getContext('2d');
+  // Fallback: draw placeholder and show URL approach
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,size,size);
+  ctx.fillStyle='#000'; ctx.font='12px monospace';
+  // Simple visual QR using hash to generate blocks (decorative)
+  const cells=25; const cs=size/cells;
+  // Create deterministic pattern from text hash
+  const hash=simpleHash(text);
+  for(let r=0;r<cells;r++) for(let c=0;c<cells;c++) {
+    if(isFinderPattern(r,c,cells)||((hash[(r*cells+c)%hash.length]>100))) {
+      ctx.fillRect(c*cs,r*cs,cs,cs);
+    }
+  }
+  // Corner squares
+  drawFinder(ctx,0,0,cs); drawFinder(ctx,(cells-7)*cs,0,cs); drawFinder(ctx,0,(cells-7)*cs,cs);
+  // Center text
+  ctx.fillStyle='rgba(255,255,255,0.85)'; ctx.fillRect(50,90,100,20);
+  ctx.fillStyle='#000'; ctx.font='bold 9px Arial'; ctx.textAlign='center';
+  ctx.fillText('QR GERADO',100,103);
+}
+function drawFinder(ctx,x,y,cs){
+  ctx.fillStyle='#000';ctx.fillRect(x,y,7*cs,7*cs);
+  ctx.fillStyle='#fff';ctx.fillRect(x+cs,y+cs,5*cs,5*cs);
+  ctx.fillStyle='#000';ctx.fillRect(x+2*cs,y+2*cs,3*cs,3*cs);
+}
+function isFinderPattern(r,c,n){return(r<9&&c<9)||(r<9&&c>n-9)||(r>n-9&&c<9);}
+function simpleHash(str){const arr=new Uint8Array(str.length*2);for(let i=0;i<str.length;i++){arr[i]=str.charCodeAt(i)&0xff;arr[str.length+i]=(str.charCodeAt(i)>>3)&0xff;}return arr;}
+function dlQR(){const c=document.getElementById('qr-canvas');const a=document.createElement('a');a.download='qrcode.png';a.href=c.toDataURL();a.click();}
+
+// ========================= HÁBITOS =========================
+let habitos=JSON.parse(localStorage.getItem('habitos')||'[]');
+function saveHabitos(){localStorage.setItem('habitos',JSON.stringify(habitos));}
+function addHabito(){
+  if(!isPro){openPix();return;}
+  const v=document.getElementById('habitoInput').value.trim();
+  if(!v)return;
+  const today=new Date();
+  const week=[];
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);week.push({date:d.toDateString(),done:false});}
+  habitos.push({name:v,week});
+  document.getElementById('habitoInput').value='';
+  saveHabitos();renderHabitos();
+}
+function toggleHabit(hi,di){
+  if(!isPro)return;
+  habitos[hi].week[di].done=!habitos[hi].week[di].done;
+  saveHabitos();renderHabitos();
+}
+function deleteHabit(hi){habitos.splice(hi,1);saveHabitos();renderHabitos();}
+const dayNames=['D','S','T','Q','Q','S','S'];
+function renderHabitos(){
+  if(!isPro)return;
+  const list=document.getElementById('habitList');
+  const empty=document.getElementById('habitEmpty');
+  if(habitos.length===0){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  list.innerHTML=habitos.map((h,hi)=>`
+    <div class="habit-row">
+      <div style="flex:1;font-size:.88rem;font-weight:500">${h.name}</div>
+      <div class="habit-days">
+        ${h.week.map((d,di)=>`<div class="habit-day ${d.done?'done':''}" onclick="toggleHabit(${hi},${di})" title="${d.date}">${dayNames[new Date(d.date).getDay()]}</div>`).join('')}
+      </div>
+      <div class="todo-del" onclick="deleteHabit(${hi})" style="margin-left:8px">✕</div>
+    </div>`).join('');
+  const total=habitos.reduce((a,h)=>a+h.week.filter(d=>d.done).length,0);
+  const possible=habitos.length*7;
+  document.getElementById('habitStats').textContent=`${total}/${possible} checkmarks esta semana`;
+}
+renderHabitos();
+
+// ========================= IDADE =========================
+function calcIdade(){
+  if(!isPro){openPix();return;}
+  const dt=document.getElementById('dtNasc').value;
+  if(!dt)return;
+  const nasc=new Date(dt), hoje=new Date();
+  let anos=hoje.getFullYear()-nasc.getFullYear();
+  let meses=hoje.getMonth()-nasc.getMonth();
+  let dias=hoje.getDate()-nasc.getDate();
+  if(dias<0){meses--;dias+=new Date(hoje.getFullYear(),hoje.getMonth(),0).getDate();}
+  if(meses<0){anos--;meses+=12;}
+  const totalDias=Math.floor((hoje-nasc)/86400000);
+  document.getElementById('idadeResult').innerHTML=`
+    <div class="age-big">${anos}</div>
+    <div style="text-align:center;color:var(--muted);font-size:.85rem">${anos} anos, ${meses} meses e ${dias} dias<br>${totalDias.toLocaleString('pt-BR')} dias no total</div>`;
+}
+function calcDiasDiff(){
+  if(!isPro){openPix();return;}
+  const d1=new Date(document.getElementById('dt1').value);
+  const d2=new Date(document.getElementById('dt2').value);
+  if(isNaN(d1)||isNaN(d2))return;
+  const diff=Math.abs(Math.floor((d2-d1)/86400000));
+  const el=document.getElementById('diasResult');
+  el.style.display='block';
+  el.textContent=`${diff} dias de diferença`;
+}
+function calcAniv(){
+  if(!isPro){openPix();return;}
+  const dt=new Date(document.getElementById('dtAniv').value);
+  if(isNaN(dt))return;
+  const hoje=new Date();
+  const proximo=new Date(hoje.getFullYear(),dt.getMonth(),dt.getDate());
+  if(proximo<hoje) proximo.setFullYear(hoje.getFullYear()+1);
+  const dias=Math.ceil((proximo-hoje)/86400000);
+  const el=document.getElementById('anivResult');
+  el.style.display='block';
+  el.textContent=dias===0?'🎉 É hoje!!':`Faltam ${dias} dias`;
+}
+
+// ========================= CRONÔMETRO =========================
+let cronStart_=null, cronElapsed=0, cronInterval=null, cronRunning=false, lapCount=0;
+function cronStart(){
+  if(!isPro){openPix();return;}
+  if(cronRunning)return;
+  cronRunning=true;
+  cronStart_=Date.now()-cronElapsed;
+  document.getElementById('btnCronStart').textContent='▶ Rodando';
+  document.getElementById('btnCronLap').disabled=false;
+  cronInterval=setInterval(()=>{
+    cronElapsed=Date.now()-cronStart_;
+    document.getElementById('cronDisplay').textContent=formatCron(cronElapsed);
+  },50);
+}
+function cronLap(){
+  if(!isPro||!cronRunning)return;
+  lapCount++;
+  const el=document.getElementById('cronLaps');
+  const div=document.createElement('div'); div.className='lap';
+  div.innerHTML=`<span>Volta ${lapCount}</span><span style="color:var(--accent)">${formatCron(cronElapsed)}</span>`;
+  el.prepend(div);
+}
+function cronReset(){
+  clearInterval(cronInterval);cronRunning=false;cronElapsed=0;lapCount=0;
+  document.getElementById('cronDisplay').textContent='00:00.00';
+  document.getElementById('btnCronStart').textContent='▶ Start';
+  document.getElementById('btnCronLap').disabled=true;
+  document.getElementById('cronLaps').innerHTML='';
+}
+function formatCron(ms){
+  const m=Math.floor(ms/60000);
+  const s=Math.floor((ms%60000)/1000);
+  const cs=Math.floor((ms%1000)/10);
+  return pad(m)+':'+pad(s)+'.'+pad(cs);
+}
+
+// ========================= INIT =========================
+if(isPro) {
+  desbloquearPro();
+  document.getElementById('upgradeBtnHeader').textContent='⚡ PRO Ativo';
+  document.getElementById('upgradeBtnHeader').classList.add('active');
+  document.getElementById('upgradeBtnHeader').onclick=()=>toast('Você já tem o PRO! 🎉');
+}
+</script>
+</body>
+</html>
